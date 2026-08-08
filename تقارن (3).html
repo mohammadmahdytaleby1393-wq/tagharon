@@ -1,0 +1,209 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<title>بازی تقارن شبکه‌ای</title>
+<style>
+body{
+    font-family: Tahoma;
+    direction: rtl;
+    text-align: center;
+    background:#f5f9ff;
+}
+#intro{
+    background:#e8f3ff;
+    border:2px dashed #7aa7d9;
+    margin:15px auto;
+    padding:12px;
+    width:90%;
+    max-width:500px;
+    border-radius:12px;
+    font-size:16px;
+}
+#startBox{
+    margin-top:10px;
+}
+input{
+    padding:6px;
+    font-size:14px;
+    width:80%;
+}
+#grid{
+    display:grid;
+    grid-template-columns: repeat(5,80px);
+    grid-template-rows: repeat(5,80px);
+    gap:4px;
+    justify-content:center;
+    margin:20px auto;
+}
+.cell{
+    border:2px solid #777;
+    font-size:38px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    background:white;
+}
+.axis{
+    background:#ddd;
+    cursor:default;
+}
+.right{
+    background:#eef;
+    cursor:default;
+}
+button{
+    padding:8px 14px;
+    margin:6px;
+    font-size:14px;
+}
+#info{
+    font-size:16px;
+    margin:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="intro">
+سلام دخترای گلم 🌸  
+<br>
+می‌خواهیم یک بازی هیجان‌انگیز تقارن انجام دهیم 😍  
+<br>
+خانم برکان خیلی دوستون داره ❤️  
+<br><br>
+
+<div id="startBox">
+<b>اول نام و نام خانوادگی خود را وارد کنید:</b><br><br>
+<input type="text" id="studentName" placeholder="مثلاً: سارا احمدی">
+<br><br>
+<button onclick="startGame()">بزن بریم بازی کنیم 🎮</button>
+</div>
+</div>
+
+<div id="info"></div>
+<div id="grid"></div>
+
+<div id="tools" style="display:none">
+    <button onclick="select('⭐')">⭐</button>
+    <button onclick="select('❤️')">❤️</button>
+    <button onclick="select('🔺')">🔺</button>
+    <button onclick="select('⬛')">⬛</button>
+    <button onclick="select('⬜')">⬜</button>
+    <br>
+    <button onclick="check()">بررسی</button>
+</div>
+
+<p id="result"></p>
+
+<script>
+const shapes = ['⭐','❤️','🔺','⬛','⬜'];
+let answer = {};
+let currentShape = "";
+let round = 1;
+let score = 0;
+const maxRound = 10;
+let student = "";
+
+function startGame(){
+    let nameInput = document.getElementById("studentName").value.trim();
+    if(nameInput === ""){
+        alert("لطفاً نام و نام خانوادگی را وارد کنید");
+        return;
+    }
+    student = nameInput;
+    document.getElementById("intro").style.display="none";
+    document.getElementById("tools").style.display="block";
+    newGame();
+}
+
+function select(s){ currentShape = s; }
+
+function newGame(){
+    if(round > maxRound){
+        endGame();
+        return;
+    }
+
+    document.getElementById("result").innerHTML="";
+    document.getElementById("info").innerHTML =
+        `دانش‌آموز: <b>${student}</b> | مرحله ${round} از ${maxRound} | امتیاز: ${score}`;
+
+    const grid = document.getElementById("grid");
+    grid.innerHTML="";
+    answer = {};
+
+    for(let r=0;r<5;r++){
+        for(let c=0;c<5;c++){
+            let cell = document.createElement("div");
+            cell.className="cell";
+
+            if(c===2){
+                cell.classList.add("axis");
+                cell.innerHTML="|";
+            }
+
+            if(c>2){
+                cell.classList.add("right");
+                let shape = Math.random()>0.6
+                    ? shapes[Math.floor(Math.random()*shapes.length)]
+                    : "";
+                cell.innerHTML = shape;
+                if(shape){
+                    let mirrorCol = 4-c;
+                    answer[`${r}-${mirrorCol}`]=shape;
+                }
+            }
+
+            if(c<2){
+                cell.onclick = function(){
+                    if(currentShape){
+                        this.innerHTML = currentShape;
+                    }
+                }
+            }
+
+            cell.id = `${r}-${c}`;
+            grid.appendChild(cell);
+        }
+    }
+}
+
+function check(){
+    let ok = true;
+    for(let key in answer){
+        let cell = document.getElementById(key);
+        if(cell.innerHTML !== answer[key]){
+            ok = false;
+            break;
+        }
+    }
+
+    if(ok){
+        score++;
+        document.getElementById("result").innerHTML="✔️ آفرین! درست بود 🌟";
+        document.getElementById("result").style.color="green";
+    }else{
+        document.getElementById("result").innerHTML="❌ نادرست بود، دوباره دقت کن 🙂";
+        document.getElementById("result").style.color="red";
+    }
+
+    round++;
+    setTimeout(newGame, 1200);
+}
+
+function endGame(){
+    document.getElementById("grid").innerHTML="";
+    document.getElementById("info").innerHTML="";
+    document.getElementById("tools").style.display="none";
+    document.getElementById("result").innerHTML =
+        `🎉 ${student} عزیز <br> بازی تمام شد 🌸<br>
+         امتیاز شما: <b>${score} از ${maxRound}</b>`;
+    document.getElementById("result").style.color="blue";
+}
+</script>
+
+</body>
+</html>
